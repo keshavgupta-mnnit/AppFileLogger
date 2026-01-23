@@ -1,8 +1,9 @@
 package com.kg.filelogger
 
 import android.util.Log
+import androidx.annotation.Keep
 
-
+@Keep
 class FileLogsModuleManager {
     var dataProvider: AppFileLogsDataProvider? = null
 
@@ -14,6 +15,9 @@ class FileLogsModuleManager {
             Log.d(TAG,"initFileLogManagerModule")
             _instance = FileLogsModuleManager().apply {
                 dataProvider = dataProviderImpl
+                dataProviderImpl.getApplicationContext()?.let { ctx->
+                    AppFileLogger.init(ctx)
+                }
             }
         }
 

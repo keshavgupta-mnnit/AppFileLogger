@@ -6,7 +6,7 @@ import androidx.work.WorkerParameters
 import com.google.firebase.ktx.Firebase
 import com.google.firebase.storage.ktx.storage
 import com.kg.filelogger.AppFileLogger
-import com.kg.filelogger.utils.EmailShareUtil
+import com.kg.filelogger.zipandemail.EmailShareUtil
 import kotlinx.coroutines.tasks.await
 import java.io.File
 import java.io.FileInputStream

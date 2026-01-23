@@ -4,7 +4,7 @@ import androidx.annotation.Keep
 import androidx.appcompat.app.AppCompatActivity
 import com.kg.filelogger.ui.FileLoggerMenuDialog
 import com.kg.filelogger.utils.FileLogPrintUtil
-import com.kg.filelogger.utils.EmailShareUtil
+import com.kg.filelogger.zipandemail.EmailShareUtil
 
 @Keep
 object FileLogsManager {
