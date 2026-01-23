@@ -11,10 +11,9 @@ import java.util.concurrent.Executors
 
 object AppFileLogger {
 
-    private lateinit var appContext: Context
     private val ioExecutor = Executors.newSingleThreadExecutor()
 
-    // NOTE: SimpleDateFormat is not thread-safe, but here we only use it on ioExecutor.
+    // NOTE: SimpleDateFormat is not thread-safe, but we only use it on ioExecutor.
     private val dayFormat = SimpleDateFormat("yyyy_MM_dd", Locale.US)
     private val hourFormat = SimpleDateFormat("HH", Locale.US)
     private val tsFormat = SimpleDateFormat("yyyy-MM-dd HH:mm:ss.SSS", Locale.US)
@@ -31,19 +30,25 @@ object AppFileLogger {
     @Volatile
     var protectActiveFile: Boolean = true
 
-    fun init(context: Context) {
-        appContext = context.applicationContext
+    /**
+     * Instead of keeping appContext, we fetch it from provider.
+     * Returns null when provider/context isn't ready.
+     */
+    private fun providerContextOrNull(): Context? {
+        return FileLogsModuleManager.getInstance()
+            ?.dataProvider
+            ?.getApplicationContext()
+            ?.applicationContext
     }
 
     /** Base logs dir: <filesDir>/logs */
-    private fun baseLogsDir(): File =
-        File(appContext.filesDir, "logs").apply { if (!exists()) mkdirs() }
+    private fun baseLogsDir(context: Context): File =
+        File(context.filesDir, "logs").apply { if (!exists()) mkdirs() }
 
     /** Path: logs/<userId>/<yyyy_MM_dd> */
-    private fun dayDir(date: Date = Date()): File {
+    private fun dayDir(context: Context, date: Date = Date()): File {
         val uid = EmailShareUtil.getUserIdOrDeviceId() ?: "Unknown"
-
-        return File(File(baseLogsDir(), uid), dayFormat.format(date))
+        return File(File(baseLogsDir(context), uid), dayFormat.format(date))
             .apply { if (!exists()) mkdirs() }
     }
 
@@ -51,9 +56,9 @@ object AppFileLogger {
      * Return the active log file for this hour with segmenting:
      * HH_00.log, HH_01.log, ...
      */
-    private fun activeHourlySegmentFile(date: Date = Date()): File {
-        val hour = hourFormat.format(date) // "16"
-        val dir = dayDir(date)
+    private fun activeHourlySegmentFile(context: Context, date: Date = Date()): File {
+        val hour = hourFormat.format(date) // e.g. "16"
+        val dir = dayDir(context, date)
 
         // Get all files for this hour: 16_00.log, 16_01.log ...
         val candidates = dir.listFiles { f ->
@@ -77,20 +82,27 @@ object AppFileLogger {
 
     /** Extract segment index from "HH_XX.log" */
     private fun segmentIndex(name: String): Int {
-        // name: "16_03.log"
         return runCatching {
             name.substringAfter("_").substringBefore(".").toInt()
         }.getOrDefault(0)
     }
 
-    /** Append one line (and optional stacktrace) in background */
+    /**
+     * Append one line (and optional stacktrace) in background.
+     * If provider context is null, we safely drop the log (or you can buffer if you want).
+     */
     fun appendLine(tag: String, level: Char, message: String, throwable: Throwable? = null) {
         ioExecutor.execute {
+            val context = providerContextOrNull() ?: return@execute
             try {
-                // Decide the file first (this may create the "next segment" name)
-                val activeFile = activeHourlySegmentFile(Date())
+                // Decide the file first
+                val activeFile = activeHourlySegmentFile(context, Date())
+
                 // Enforce folder cap while trying not to delete the active file
-                enforceFolderSizeLimit(protectedPath = activeFile.absolutePath)
+                enforceFolderSizeLimit(
+                    context = context,
+                    protectedPath = activeFile.absolutePath
+                )
 
                 // Ensure parent exists
                 activeFile.parentFile?.mkdirs()
@@ -108,9 +120,10 @@ object AppFileLogger {
         }
     }
 
-    /** List all .log files under logs/ */
+    /** List all .log files under logs/ (returns empty list if context is null) */
     fun allLogFiles(): List<File> {
-        val base = baseLogsDir()
+        val context = providerContextOrNull() ?: return emptyList()
+        val base = baseLogsDir(context)
         return base.walkTopDown()
             .filter { it.isFile && it.extension == "log" }
             .toList()
@@ -120,8 +133,8 @@ object AppFileLogger {
      * Enforce a hard cap on the entire logs folder size.
      * Deletes oldest files first. Tries to avoid deleting the protected file.
      */
-    private fun enforceFolderSizeLimit(protectedPath: String? = null) {
-        val base = baseLogsDir()
+    private fun enforceFolderSizeLimit(context: Context, protectedPath: String? = null) {
+        val base = baseLogsDir(context)
         val files = base.walkTopDown().filter { it.isFile }.toList()
 
         var total = files.sumOf { it.length() }
@@ -139,12 +152,12 @@ object AppFileLogger {
                 val len = f.length()
                 if (f.delete()) {
                     total -= len
-                    pruneEmptyParents(f.parentFile)
+                    pruneEmptyParents(context, f.parentFile)
                 }
             }
         }
 
-        // Pass 2 (optional safety): if still above cap, delete oldest including protected
+        // Pass 2: if still above cap, delete oldest including protected
         if (total > maxLogsFolderSizeBytes) {
             for (f in sorted) {
                 if (total <= maxLogsFolderSizeBytes) break
@@ -152,16 +165,16 @@ object AppFileLogger {
                 val len = f.length()
                 if (f.exists() && f.delete()) {
                     total -= len
-                    pruneEmptyParents(f.parentFile)
+                    pruneEmptyParents(context, f.parentFile)
                 }
             }
         }
     }
 
     /** Clean up empty directories going up until 'logs' root */
-    private fun pruneEmptyParents(start: File?) {
+    private fun pruneEmptyParents(context: Context, start: File?) {
         var dir = start
-        val logsRoot = baseLogsDir().absolutePath
+        val logsRoot = baseLogsDir(context).absolutePath
 
         while (dir != null && dir.absolutePath.startsWith(logsRoot)) {
             val list = dir.list()

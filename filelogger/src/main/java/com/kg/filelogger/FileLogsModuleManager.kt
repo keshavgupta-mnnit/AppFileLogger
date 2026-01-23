@@ -7,6 +7,7 @@ import androidx.annotation.Keep
 class FileLogsModuleManager {
     var dataProvider: AppFileLogsDataProvider? = null
 
+    @Keep
     companion object {
         private var _instance: FileLogsModuleManager? = null
         private val TAG = "FileLogsModuleManager"
@@ -15,9 +16,6 @@ class FileLogsModuleManager {
             Log.d(TAG,"initFileLogManagerModule")
             _instance = FileLogsModuleManager().apply {
                 dataProvider = dataProviderImpl
-                dataProviderImpl.getApplicationContext()?.let { ctx->
-                    AppFileLogger.init(ctx)
-                }
             }
         }
 
