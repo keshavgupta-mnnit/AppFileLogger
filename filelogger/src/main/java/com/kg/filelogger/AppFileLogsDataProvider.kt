@@ -7,8 +7,9 @@ import com.kg.filelogger.models.EmailDetailsModel
 @Keep
 interface AppFileLogsDataProvider {
     fun getApplicationContext(): Context?
-    fun getDeviceId(): String
-    fun getUserId(): String
+    fun enableLogs(): Boolean
+    fun getDeviceId(): String?
+    fun getUserId(): String?
     fun getEmailDetailsData(): EmailDetailsModel
     fun getFileSizeLimit(): Long
     fun getOverallSizeLimit(): Long
