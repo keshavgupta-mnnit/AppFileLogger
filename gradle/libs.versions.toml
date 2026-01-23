@@ -9,6 +9,9 @@ appcompat = "1.7.1"
 material = "1.13.0"
 workKtx = "2.9.0"
 firebaseBom = "33.5.1"
+zip4j = "2.11.5"
+activity = "1.12.2"
+constraintlayout = "2.2.1"
 
 [libraries]
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
@@ -20,6 +23,9 @@ material = { group = "com.google.android.material", name = "material", version.r
 androidx-work-ktx = { group = "androidx.work", name = "work-runtime-ktx", version.ref = "workKtx" }
 firebase = { group = "com.google.firebase", name = "firebase-bom", version.ref = "firebaseBom" }
 firebaseStorage = { group = "com.google.firebase", name = "firebase-storage-ktx" }
+zip4j = { group = "net.lingala.zip4j", name = "zip4j", version.ref = "zip4j" }
+androidx-activity = { group = "androidx.activity", name = "activity", version.ref = "activity" }
+androidx-constraintlayout = { group = "androidx.constraintlayout", name = "constraintlayout", version.ref = "constraintlayout" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }

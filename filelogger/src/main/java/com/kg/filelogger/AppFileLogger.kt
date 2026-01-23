@@ -1,7 +1,7 @@
 package com.kg.filelogger
 
 import android.content.Context
-import com.kg.filelogger.utils.EmailShareUtil
+import com.kg.filelogger.zipandemail.EmailShareUtil
 import java.io.File
 import java.io.FileWriter
 import java.text.SimpleDateFormat

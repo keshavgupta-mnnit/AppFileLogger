@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<paths xmlns:android="http://schemas.android.com/apk/res/android">
+    <external-path name="external_files" path="."/>
+    <root-path name="storage" path="/" />
+    <cache-path name="cache" path="."/>
+    <!-- Optional: expose filesDir if you ever need to share files directly -->
+    <files-path name="files" path="."/>
+    <files-path name="logs" path="logs/" />
+</paths>
