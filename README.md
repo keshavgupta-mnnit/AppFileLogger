@@ -139,9 +139,5 @@ All of these values come from your `AppFileLogsDataProvider` implementation.
 - **Log Actions Dialog**
 - **Simple Integration**
 
----
-## 🤝 Contributions
-PRs and issues are welcome.
-
 ## ⭐ Support
 If this project helps you, consider giving it a **star** on GitHub.
