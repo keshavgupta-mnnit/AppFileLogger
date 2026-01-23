@@ -1,0 +1,22 @@
+// Top-level build file where you can add configuration options common to all sub-projects/modules.
+plugins {
+    alias(libs.plugins.android.application) apply false
+    alias(libs.plugins.kotlin.android) apply false
+    id 'net.researchgate.release' version '3.1.0'  // release automation [2](https://github.com/researchgate/gradle-release)
+}
+
+allprojects {
+    group = findProperty("GROUP")
+    version = findProperty("VERSION_NAME")
+}
+
+release {
+    // Tag name that JitPack users will depend on:
+    // implementation 'com.github.User:Repo:v1.0.0'  [1](https://docs.jitpack.io/)
+    tagTemplate = 'v${version}'  // e.g. v1.0.0 [2](https://github.com/researchgate/gradle-release)
+
+    // Common helpful defaults (optional)
+    failOnCommitNeeded = true
+    failOnUnversionedFiles = true
+    failOnPublishNeeded = false
+}
