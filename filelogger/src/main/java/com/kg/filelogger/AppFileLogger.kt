@@ -1,6 +1,7 @@
 package com.kg.filelogger
 
 import android.content.Context
+import com.kg.filelogger.utils.LogConstants
 import com.kg.filelogger.zipandemail.EmailShareUtil
 import java.io.File
 import java.io.FileWriter
@@ -43,7 +44,7 @@ object AppFileLogger {
 
     /** Base logs dir: <filesDir>/logs */
     private fun baseLogsDir(context: Context): File =
-        File(context.filesDir, "logs").apply { if (!exists()) mkdirs() }
+        File(context.filesDir, LogConstants.LOG_ROOT_DIR).apply { if (!exists()) mkdirs() }
 
     /** Path: logs/<userId>/<yyyy_MM_dd> */
     private fun dayDir(context: Context, date: Date = Date()): File {
@@ -127,6 +128,19 @@ object AppFileLogger {
         return base.walkTopDown()
             .filter { it.isFile && it.extension == "log" }
             .toList()
+    }
+
+    fun deleteLogs(context: Context) {
+        val logRootDir = File(context.filesDir, LogConstants.LOG_ROOT_DIR)
+        try {
+            if (logRootDir.exists()) {
+                logRootDir.deleteRecursively()
+            }
+        } catch (_: Exception) {
+        }
+        if (!logRootDir.exists()) {
+            try { logRootDir.mkdirs() } catch (_: Exception) {}
+        }
     }
 
     /**
