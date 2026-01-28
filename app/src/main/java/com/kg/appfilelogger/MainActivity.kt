@@ -9,7 +9,9 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import com.kg.appfilelogger.databinding.ActivityMainBinding
 import com.kg.filelogger.FileLogsManager
-import kotlin.toString
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 
 class MainActivity : AppCompatActivity() {
     lateinit var binding: ActivityMainBinding
@@ -17,9 +19,10 @@ class MainActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        enableEdgeToEdge()
         binding = ActivityMainBinding.inflate(LayoutInflater.from(this))
         setContentView(binding.root)
-        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main)) { v, insets ->
+        ViewCompat.setOnApplyWindowInsetsListener(binding.root) { v, insets ->
             val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom)
             insets
@@ -27,13 +30,24 @@ class MainActivity : AppCompatActivity() {
 
         binding.btAddLog.setOnClickListener {
             val msg = binding.etLogMsg.text.toString().trim()
-            FileLogsManager.log("AppLog",'D',msg)
-            Toast.makeText(this,"Log added into file", Toast.LENGTH_LONG).show()
+            if(msg.isEmpty().not()) {
+                FileLogsManager.log("AppLog", 'D', msg)
+                Toast.makeText(this, "Log added into file", Toast.LENGTH_LONG).show()
+            }
             binding.etLogMsg.text.clear()
         }
 
         binding.btShowDialog.setOnClickListener {
             FileLogsManager.showFileLoggerDialog(this)
         }
+
+        binding.btMultipleLog.setOnClickListener {
+            CoroutineScope(Dispatchers.IO).launch {
+                for (i in 0..1000000L) {
+                    FileLogsManager.log("Keshav", 'D', "Generating Logs $i")
+                }
+            }
+        }
+
     }
 }

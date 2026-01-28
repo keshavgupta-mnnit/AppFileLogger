@@ -94,7 +94,7 @@ object FileLogPrintUtil {
         val path = file.absolutePath
         val sep = File.separator
         val parts = path.split(sep)
-        val idx = parts.lastIndexOf("logs")
+        val idx = parts.lastIndexOf(LogConstants.LOG_ROOT_DIR)
         if (idx < 0 || idx + 1 >= parts.size) return null
         return parts.subList(idx + 1, parts.size)
     }

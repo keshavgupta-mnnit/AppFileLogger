@@ -54,7 +54,7 @@ class FileLoggerMenuDialog : DialogFragment() {
                 tvResult.text = "Total Files: ${AppFileLogger.allLogFiles().size}"
             }
             button2.setOnClickListener {
-                FileLogsManager.emailAllFileLogs()
+                FileLogsManager.emailAllFileLogs(this@FileLoggerMenuDialog)
                 tvResult.text = ""
             }
             button3.setOnClickListener {
